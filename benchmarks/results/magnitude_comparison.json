@@ -1,0 +1,2501 @@
+{
+  "args": {
+    "num_steps": 300,
+    "tokens_per_step": 4,
+    "num_layers": 26,
+    "num_experts": 64,
+    "top_k": 6,
+    "residencies": [
+      0.3,
+      0.45,
+      0.6
+    ],
+    "reps": 3,
+    "seed": 0,
+    "expert_mb": 4.0,
+    "bandwidth_gbps": 5.0,
+    "compute_ms": 30.0,
+    "aaep_predictor": "agent_aware",
+    "aaep_adapter_baseline": "adept_like",
+    "magnitude_mode": "auto",
+    "live_cmd": null,
+    "magnitude_depth": 2,
+    "magnitude_acceptance": 0.8,
+    "magnitude_hint_layers": [
+      2,
+      3,
+      4
+    ],
+    "magnitude_draft_predictor": "adept_like",
+    "model": "not loaded (synthetic trace)",
+    "quantization": "n/a (synthetic expert trace)",
+    "trace": null,
+    "output": "RESULTS_COMPARISON.md",
+    "json_out": "benchmarks/results/magnitude_comparison.json",
+    "quiet": false
+  },
+  "mode": "simulate",
+  "aggregate": {
+    "AAEP": {
+      "0.3": {
+        "hit_rate": 0.9429,
+        "prefetch_precision": 0.6753,
+        "decode_tok_s": 26.69,
+        "stall_ms_per_token": 7.473,
+        "ssd_bytes_per_token": 52579095.0,
+        "latency_ms_mean": 0.0148568,
+        "latency_ms_max": 0.018209,
+        "n": 3
+      },
+      "0.45": {
+        "hit_rate": 0.9733,
+        "prefetch_precision": 0.7612,
+        "decode_tok_s": 29.85,
+        "stall_ms_per_token": 3.5,
+        "ssd_bytes_per_token": 23173529.0,
+        "latency_ms_mean": 0.016226002,
+        "latency_ms_max": 0.024542,
+        "n": 3
+      },
+      "0.6": {
+        "hit_rate": 0.9872,
+        "prefetch_precision": 0.786,
+        "decode_tok_s": 31.57,
+        "stall_ms_per_token": 1.676,
+        "ssd_bytes_per_token": 10244587.0,
+        "latency_ms_mean": 0.015842817999999998,
+        "latency_ms_max": 0.02675,
+        "n": 3
+      }
+    },
+    "Magnitude": {
+      "0.3": {
+        "hit_rate": 0.9270673076923077,
+        "prefetch_precision": 0.5595794392523364,
+        "decode_tok_s": 25.28819773447283,
+        "stall_ms_per_token": 9.544138751999778,
+        "ssd_bytes_per_token": 50796516.693333335,
+        "latency_ms_mean": 0.0,
+        "latency_ms_max": 0.0,
+        "n": 3
+      },
+      "0.45": {
+        "hit_rate": 0.9666025641025641,
+        "prefetch_precision": 0.635483870967742,
+        "decode_tok_s": 29.09474767798414,
+        "stall_ms_per_token": 4.370464767999873,
+        "ssd_bytes_per_token": 22935852.373333335,
+        "latency_ms_mean": 0.0,
+        "latency_ms_max": 0.0,
+        "n": 3
+      },
+      "0.6": {
+        "hit_rate": 0.9852777777777778,
+        "prefetch_precision": 0.54,
+        "decode_tok_s": 31.321860533510065,
+        "stall_ms_per_token": 1.9265836373333605,
+        "ssd_bytes_per_token": 9982443.52,
+        "latency_ms_mean": 0.0,
+        "latency_ms_max": 0.0,
+        "n": 3
+      }
+    },
+    "AAEP_token_history": {
+      "0.3": {
+        "hit_rate": 0.9425,
+        "prefetch_precision": 0.5978,
+        "decode_tok_s": 26.65,
+        "stall_ms_per_token": 7.522,
+        "ssd_bytes_per_token": 54690228.0,
+        "latency_ms_mean": 0.010084771999999999,
+        "latency_ms_max": 0.017125,
+        "n": 3
+      },
+      "0.45": {
+        "hit_rate": 0.9735,
+        "prefetch_precision": 0.6775,
+        "decode_tok_s": 29.88,
+        "stall_ms_per_token": 3.467,
+        "ssd_bytes_per_token": 23827141.0,
+        "latency_ms_mean": 0.010219177999999999,
+        "latency_ms_max": 0.0175,
+        "n": 3
+      },
+      "0.6": {
+        "hit_rate": 0.9875,
+        "prefetch_precision": 0.6924,
+        "decode_tok_s": 31.61,
+        "stall_ms_per_token": 1.634,
+        "ssd_bytes_per_token": 10269054.0,
+        "latency_ms_mean": 0.010191572,
+        "latency_ms_max": 0.012042,
+        "n": 3
+      }
+    }
+  },
+  "gates": [
+    {
+      "gate": "AAEP hit rate >= Magnitude +5pp @0.45",
+      "passed": false,
+      "detail": "AAEP 97.33% vs Mag 96.66% (delta +0.67 pp)"
+    },
+    {
+      "gate": "AAEP tok/s >= 1.2x Magnitude @0.45",
+      "passed": false,
+      "detail": "AAEP 29.85 vs Mag 29.09 (1.03x)"
+    },
+    {
+      "gate": "AAEP equal tok/s (>=0.98x) with >=20% lower SSD @0.45",
+      "passed": false,
+      "detail": "tok/s ratio 1.03, SSD saving -1.0%"
+    }
+  ],
+  "rows": {
+    "AAEP": [
+      {
+        "predictor": "Agent-aware (AAEP)",
+        "backend": "numpy_sim",
+        "residency": 0.3,
+        "capacity_per_layer": 19,
+        "prefetch_mode": "budget",
+        "hit_rate": 0.9429,
+        "prefetch_precision": 0.6812,
+        "decode_tok_s": 26.69,
+        "stall_ms_per_token": 7.47,
+        "ssd_bytes_per_token": 52579095,
+        "cache_evictions": 14549,
+        "latency_ms_mean": 0.012702900000000001,
+        "latency_ms_p95": 0.013083,
+        "latency_ms_max": 0.013708,
+        "n_tokens": 1200,
+        "n_pairs": 31200,
+        "key": "agent_aware",
+        "system": "AAEP",
+        "rep": 0
+      },
+      {
+        "predictor": "Agent-aware (AAEP)",
+        "backend": "numpy_sim",
+        "residency": 0.3,
+        "capacity_per_layer": 19,
+        "prefetch_mode": "budget",
+        "hit_rate": 0.9424,
+        "prefetch_precision": 0.674,
+        "decode_tok_s": 26.64,
+        "stall_ms_per_token": 7.535,
+        "ssd_bytes_per_token": 52781820,
+        "cache_evictions": 14607,
+        "latency_ms_mean": 0.0148568,
+        "latency_ms_p95": 0.0155,
+        "latency_ms_max": 0.023834,
+        "n_tokens": 1200,
+        "n_pairs": 31200,
+        "key": "agent_aware",
+        "system": "AAEP",
+        "rep": 1
+      },
+      {
+        "predictor": "Agent-aware (AAEP)",
+        "backend": "numpy_sim",
+        "residency": 0.3,
+        "capacity_per_layer": 19,
+        "prefetch_mode": "budget",
+        "hit_rate": 0.9429,
+        "prefetch_precision": 0.6753,
+        "decode_tok_s": 26.69,
+        "stall_ms_per_token": 7.473,
+        "ssd_bytes_per_token": 52400837,
+        "cache_evictions": 14498,
+        "latency_ms_mean": 0.015942926,
+        "latency_ms_p95": 0.0165,
+        "latency_ms_max": 0.018209,
+        "n_tokens": 1200,
+        "n_pairs": 31200,
+        "key": "agent_aware",
+        "system": "AAEP",
+        "rep": 2
+      },
+      {
+        "predictor": "Agent-aware (AAEP)",
+        "backend": "numpy_sim",
+        "residency": 0.45,
+        "capacity_per_layer": 29,
+        "prefetch_mode": "budget",
+        "hit_rate": 0.9733,
+        "prefetch_precision": 0.7612,
+        "decode_tok_s": 29.85,
+        "stall_ms_per_token": 3.5,
+        "ssd_bytes_per_token": 23180520,
+        "cache_evictions": 5878,
+        "latency_ms_mean": 0.017406130000000002,
+        "latency_ms_p95": 0.017958,
+        "latency_ms_max": 0.029667,
+        "n_tokens": 1200,
+        "n_pairs": 31200,
+        "key": "agent_aware",
+        "system": "AAEP",
+        "rep": 0
+      },
+      {
+        "predictor": "Agent-aware (AAEP)",
+        "backend": "numpy_sim",
+        "residency": 0.45,
+        "capacity_per_layer": 29,
+        "prefetch_mode": "budget",
+        "hit_rate": 0.9733,
+        "prefetch_precision": 0.7594,
+        "decode_tok_s": 29.85,
+        "stall_ms_per_token": 3.499,
+        "ssd_bytes_per_token": 23044205,
+        "cache_evictions": 5839,
+        "latency_ms_mean": 0.016159662000000005,
+        "latency_ms_p95": 0.0167521,
+        "latency_ms_max": 0.024542,
+        "n_tokens": 1200,
+        "n_pairs": 31200,
+        "key": "agent_aware",
+        "system": "AAEP",
+        "rep": 1
+      },
+      {
+        "predictor": "Agent-aware (AAEP)",
+        "backend": "numpy_sim",
+        "residency": 0.45,
+        "capacity_per_layer": 29,
+        "prefetch_mode": "budget",
+        "hit_rate": 0.9732,
+        "prefetch_precision": 0.7682,
+        "decode_tok_s": 29.85,
+        "stall_ms_per_token": 3.504,
+        "ssd_bytes_per_token": 23173529,
+        "cache_evictions": 5876,
+        "latency_ms_mean": 0.016226002,
+        "latency_ms_p95": 0.016875,
+        "latency_ms_max": 0.018584,
+        "n_tokens": 1200,
+        "n_pairs": 31200,
+        "key": "agent_aware",
+        "system": "AAEP",
+        "rep": 2
+      },
+      {
+        "predictor": "Agent-aware (AAEP)",
+        "backend": "numpy_sim",
+        "residency": 0.6,
+        "capacity_per_layer": 38,
+        "prefetch_mode": "budget",
+        "hit_rate": 0.9872,
+        "prefetch_precision": 0.7688,
+        "decode_tok_s": 31.58,
+        "stall_ms_per_token": 1.669,
+        "ssd_bytes_per_token": 10202644,
+        "cache_evictions": 1931,
+        "latency_ms_mean": 0.015796422,
+        "latency_ms_p95": 0.016416,
+        "latency_ms_max": 0.0235,
+        "n_tokens": 1200,
+        "n_pairs": 31200,
+        "key": "agent_aware",
+        "system": "AAEP",
+        "rep": 0
+      },
+      {
+        "predictor": "Agent-aware (AAEP)",
+        "backend": "numpy_sim",
+        "residency": 0.6,
+        "capacity_per_layer": 38,
+        "prefetch_mode": "budget",
+        "hit_rate": 0.9872,
+        "prefetch_precision": 0.786,
+        "decode_tok_s": 31.57,
+        "stall_ms_per_token": 1.676,
+        "ssd_bytes_per_token": 10272549,
+        "cache_evictions": 1951,
+        "latency_ms_mean": 0.015842817999999998,
+        "latency_ms_p95": 0.016836049999999998,
+        "latency_ms_max": 0.027959,
+        "n_tokens": 1200,
+        "n_pairs": 31200,
+        "key": "agent_aware",
+        "system": "AAEP",
+        "rep": 1
+      },
+      {
+        "predictor": "Agent-aware (AAEP)",
+        "backend": "numpy_sim",
+        "residency": 0.6,
+        "capacity_per_layer": 38,
+        "prefetch_mode": "budget",
+        "hit_rate": 0.9871,
+        "prefetch_precision": 0.7908,
+        "decode_tok_s": 31.56,
+        "stall_ms_per_token": 1.685,
+        "ssd_bytes_per_token": 10244587,
+        "cache_evictions": 1943,
+        "latency_ms_mean": 0.01621725,
+        "latency_ms_p95": 0.016792,
+        "latency_ms_max": 0.02675,
+        "n_tokens": 1200,
+        "n_pairs": 31200,
+        "key": "agent_aware",
+        "system": "AAEP",
+        "rep": 2
+      }
+    ],
+    "Magnitude": [
+      {
+        "predictor": "magnitude_sim",
+        "backend": "magnitude_sim",
+        "residency": 0.3,
+        "capacity_per_layer": 19,
+        "prefetch_mode": "budget",
+        "generator_mode": "default",
+        "hit_rate": 0.9270673076923077,
+        "prefetch_precision": 0.5524553571428571,
+        "decode_tok_s": 25.28819773447283,
+        "stall_ms_per_token": 9.544138751999778,
+        "ssd_bytes_per_token": 50852440.74666667,
+        "cache_evictions": 8251470,
+        "latency_ms_mean": 0.0,
+        "latency_ms_p95": 0.0,
+        "latency_ms_max": 0.0,
+        "n_tokens": 1200,
+        "n_pairs": 31200,
+        "compute_ms_per_token": 30.0,
+        "per_layer": {
+          "0": {
+            "hit_rate": 0.9281944444444444,
+            "prefetch_precision": 0.3695652173913043,
+            "actual_experts": 7200,
+            "prefetched": 46,
+            "prefetched_hits": 17
+          },
+          "1": {
+            "hit_rate": 0.9348611111111111,
+            "prefetch_precision": 0.4722222222222222,
+            "actual_experts": 7200,
+            "prefetched": 36,
+            "prefetched_hits": 17
+          },
+          "2": {
+            "hit_rate": 0.93375,
+            "prefetch_precision": 0.6428571428571429,
+            "actual_experts": 7200,
+            "prefetched": 28,
+            "prefetched_hits": 18
+          },
+          "3": {
+            "hit_rate": 0.9202777777777778,
+            "prefetch_precision": 0.4146341463414634,
+            "actual_experts": 7200,
+            "prefetched": 41,
+            "prefetched_hits": 17
+          },
+          "4": {
+            "hit_rate": 0.9341666666666667,
+            "prefetch_precision": 0.4782608695652174,
+            "actual_experts": 7200,
+            "prefetched": 23,
+            "prefetched_hits": 11
+          },
+          "5": {
+            "hit_rate": 0.9316666666666666,
+            "prefetch_precision": 0.5757575757575758,
+            "actual_experts": 7200,
+            "prefetched": 33,
+            "prefetched_hits": 19
+          },
+          "6": {
+            "hit_rate": 0.9352777777777778,
+            "prefetch_precision": 0.6296296296296297,
+            "actual_experts": 7200,
+            "prefetched": 27,
+            "prefetched_hits": 17
+          },
+          "7": {
+            "hit_rate": 0.93125,
+            "prefetch_precision": 0.6774193548387096,
+            "actual_experts": 7200,
+            "prefetched": 31,
+            "prefetched_hits": 21
+          },
+          "8": {
+            "hit_rate": 0.9320833333333334,
+            "prefetch_precision": 0.7142857142857143,
+            "actual_experts": 7200,
+            "prefetched": 35,
+            "prefetched_hits": 25
+          },
+          "9": {
+            "hit_rate": 0.9265277777777777,
+            "prefetch_precision": 0.5789473684210527,
+            "actual_experts": 7200,
+            "prefetched": 38,
+            "prefetched_hits": 22
+          },
+          "10": {
+            "hit_rate": 0.9186111111111112,
+            "prefetch_precision": 0.4375,
+            "actual_experts": 7200,
+            "prefetched": 48,
+            "prefetched_hits": 21
+          },
+          "11": {
+            "hit_rate": 0.9284722222222223,
+            "prefetch_precision": 0.53125,
+            "actual_experts": 7200,
+            "prefetched": 32,
+            "prefetched_hits": 17
+          },
+          "12": {
+            "hit_rate": 0.9297222222222222,
+            "prefetch_precision": 0.5882352941176471,
+            "actual_experts": 7200,
+            "prefetched": 34,
+            "prefetched_hits": 20
+          },
+          "13": {
+            "hit_rate": 0.9204166666666667,
+            "prefetch_precision": 0.48717948717948717,
+            "actual_experts": 7200,
+            "prefetched": 39,
+            "prefetched_hits": 19
+          },
+          "14": {
+            "hit_rate": 0.9322222222222222,
+            "prefetch_precision": 0.5357142857142857,
+            "actual_experts": 7200,
+            "prefetched": 28,
+            "prefetched_hits": 15
+          },
+          "15": {
+            "hit_rate": 0.9154166666666667,
+            "prefetch_precision": 0.425,
+            "actual_experts": 7200,
+            "prefetched": 40,
+            "prefetched_hits": 17
+          },
+          "16": {
+            "hit_rate": 0.9234722222222222,
+            "prefetch_precision": 0.5909090909090909,
+            "actual_experts": 7200,
+            "prefetched": 44,
+            "prefetched_hits": 26
+          },
+          "17": {
+            "hit_rate": 0.9263888888888889,
+            "prefetch_precision": 0.6097560975609756,
+            "actual_experts": 7200,
+            "prefetched": 41,
+            "prefetched_hits": 25
+          },
+          "18": {
+            "hit_rate": 0.9326388888888889,
+            "prefetch_precision": 0.6538461538461539,
+            "actual_experts": 7200,
+            "prefetched": 26,
+            "prefetched_hits": 17
+          },
+          "19": {
+            "hit_rate": 0.9254166666666667,
+            "prefetch_precision": 0.5384615384615384,
+            "actual_experts": 7200,
+            "prefetched": 39,
+            "prefetched_hits": 21
+          },
+          "20": {
+            "hit_rate": 0.9283333333333333,
+            "prefetch_precision": 0.6,
+            "actual_experts": 7200,
+            "prefetched": 25,
+            "prefetched_hits": 15
+          },
+          "21": {
+            "hit_rate": 0.9173611111111111,
+            "prefetch_precision": 0.5625,
+            "actual_experts": 7200,
+            "prefetched": 32,
+            "prefetched_hits": 18
+          },
+          "22": {
+            "hit_rate": 0.9330555555555555,
+            "prefetch_precision": 0.7307692307692307,
+            "actual_experts": 7200,
+            "prefetched": 26,
+            "prefetched_hits": 19
+          },
+          "23": {
+            "hit_rate": 0.9186111111111112,
+            "prefetch_precision": 0.5555555555555556,
+            "actual_experts": 7200,
+            "prefetched": 36,
+            "prefetched_hits": 20
+          },
+          "24": {
+            "hit_rate": 0.9223611111111111,
+            "prefetch_precision": 0.6,
+            "actual_experts": 7200,
+            "prefetched": 35,
+            "prefetched_hits": 21
+          },
+          "25": {
+            "hit_rate": 0.9231944444444444,
+            "prefetch_precision": 0.6060606060606061,
+            "actual_experts": 7200,
+            "prefetched": 33,
+            "prefetched_hits": 20
+          }
+        },
+        "_magnitude_config": {
+          "depth": 2,
+          "acceptance": 0.8,
+          "hint_layers": [
+            2,
+            3,
+            4
+          ],
+          "ledger_lr": 0.1,
+          "use_ledger": true,
+          "draft_predictor": "adept_like",
+          "history_len": 8
+        },
+        "rep": 0
+      },
+      {
+        "predictor": "magnitude_sim",
+        "backend": "magnitude_sim",
+        "residency": 0.3,
+        "capacity_per_layer": 19,
+        "prefetch_mode": "budget",
+        "generator_mode": "default",
+        "hit_rate": 0.9269391025641026,
+        "prefetch_precision": 0.5595794392523364,
+        "decode_tok_s": 25.277473373186915,
+        "stall_ms_per_token": 9.560915967999799,
+        "ssd_bytes_per_token": 50796516.693333335,
+        "cache_evictions": 8242348,
+        "latency_ms_mean": 0.0,
+        "latency_ms_p95": 0.0,
+        "latency_ms_max": 0.0,
+        "n_tokens": 1200,
+        "n_pairs": 31200,
+        "compute_ms_per_token": 30.0,
+        "per_layer": {
+          "0": {
+            "hit_rate": 0.9243055555555556,
+            "prefetch_precision": 0.3111111111111111,
+            "actual_experts": 7200,
+            "prefetched": 45,
+            "prefetched_hits": 14
+          },
+          "1": {
+            "hit_rate": 0.93375,
+            "prefetch_precision": 0.5625,
+            "actual_experts": 7200,
+            "prefetched": 32,
+            "prefetched_hits": 18
+          },
+          "2": {
+            "hit_rate": 0.9323611111111111,
+            "prefetch_precision": 0.391304347826087,
+            "actual_experts": 7200,
+            "prefetched": 23,
+            "prefetched_hits": 9
+          },
+          "3": {
+            "hit_rate": 0.9211111111111111,
+            "prefetch_precision": 0.375,
+            "actual_experts": 7200,
+            "prefetched": 48,
+            "prefetched_hits": 18
+          },
+          "4": {
+            "hit_rate": 0.9334722222222223,
+            "prefetch_precision": 0.56,
+            "actual_experts": 7200,
+            "prefetched": 25,
+            "prefetched_hits": 14
+          },
+          "5": {
+            "hit_rate": 0.9326388888888889,
+            "prefetch_precision": 0.6216216216216216,
+            "actual_experts": 7200,
+            "prefetched": 37,
+            "prefetched_hits": 23
+          },
+          "6": {
+            "hit_rate": 0.935,
+            "prefetch_precision": 0.5769230769230769,
+            "actual_experts": 7200,
+            "prefetched": 26,
+            "prefetched_hits": 15
+          },
+          "7": {
+            "hit_rate": 0.9313888888888889,
+            "prefetch_precision": 0.7083333333333334,
+            "actual_experts": 7200,
+            "prefetched": 24,
+            "prefetched_hits": 17
+          },
+          "8": {
+            "hit_rate": 0.9306944444444445,
+            "prefetch_precision": 0.5357142857142857,
+            "actual_experts": 7200,
+            "prefetched": 28,
+            "prefetched_hits": 15
+          },
+          "9": {
+            "hit_rate": 0.9297222222222222,
+            "prefetch_precision": 0.5675675675675675,
+            "actual_experts": 7200,
+            "prefetched": 37,
+            "prefetched_hits": 21
+          },
+          "10": {
+            "hit_rate": 0.9184722222222222,
+            "prefetch_precision": 0.4146341463414634,
+            "actual_experts": 7200,
+            "prefetched": 41,
+            "prefetched_hits": 17
+          },
+          "11": {
+            "hit_rate": 0.9286111111111112,
+            "prefetch_precision": 0.71875,
+            "actual_experts": 7200,
+            "prefetched": 32,
+            "prefetched_hits": 23
+          },
+          "12": {
+            "hit_rate": 0.9295833333333333,
+            "prefetch_precision": 0.5945945945945946,
+            "actual_experts": 7200,
+            "prefetched": 37,
+            "prefetched_hits": 22
+          },
+          "13": {
+            "hit_rate": 0.9202777777777778,
+            "prefetch_precision": 0.5945945945945946,
+            "actual_experts": 7200,
+            "prefetched": 37,
+            "prefetched_hits": 22
+          },
+          "14": {
+            "hit_rate": 0.9333333333333333,
+            "prefetch_precision": 0.48148148148148145,
+            "actual_experts": 7200,
+            "prefetched": 27,
+            "prefetched_hits": 13
+          },
+          "15": {
+            "hit_rate": 0.9172222222222223,
+            "prefetch_precision": 0.6511627906976745,
+            "actual_experts": 7200,
+            "prefetched": 43,
+            "prefetched_hits": 28
+          },
+          "16": {
+            "hit_rate": 0.9234722222222222,
+            "prefetch_precision": 0.5897435897435898,
+            "actual_experts": 7200,
+            "prefetched": 39,
+            "prefetched_hits": 23
+          },
+          "17": {
+            "hit_rate": 0.9241666666666667,
+            "prefetch_precision": 0.6666666666666666,
+            "actual_experts": 7200,
+            "prefetched": 24,
+            "prefetched_hits": 16
+          },
+          "18": {
+            "hit_rate": 0.9343055555555555,
+            "prefetch_precision": 0.68,
+            "actual_experts": 7200,
+            "prefetched": 25,
+            "prefetched_hits": 17
+          },
+          "19": {
+            "hit_rate": 0.9229166666666667,
+            "prefetch_precision": 0.5,
+            "actual_experts": 7200,
+            "prefetched": 36,
+            "prefetched_hits": 18
+          },
+          "20": {
+            "hit_rate": 0.9313888888888889,
+            "prefetch_precision": 0.5833333333333334,
+            "actual_experts": 7200,
+            "prefetched": 24,
+            "prefetched_hits": 14
+          },
+          "21": {
+            "hit_rate": 0.9161111111111111,
+            "prefetch_precision": 0.5675675675675675,
+            "actual_experts": 7200,
+            "prefetched": 37,
+            "prefetched_hits": 21
+          },
+          "22": {
+            "hit_rate": 0.9323611111111111,
+            "prefetch_precision": 0.75,
+            "actual_experts": 7200,
+            "prefetched": 24,
+            "prefetched_hits": 18
+          },
+          "23": {
+            "hit_rate": 0.9169444444444445,
+            "prefetch_precision": 0.5428571428571428,
+            "actual_experts": 7200,
+            "prefetched": 35,
+            "prefetched_hits": 19
+          },
+          "24": {
+            "hit_rate": 0.9231944444444444,
+            "prefetch_precision": 0.6764705882352942,
+            "actual_experts": 7200,
+            "prefetched": 34,
+            "prefetched_hits": 23
+          },
+          "25": {
+            "hit_rate": 0.9236111111111112,
+            "prefetch_precision": 0.5833333333333334,
+            "actual_experts": 7200,
+            "prefetched": 36,
+            "prefetched_hits": 21
+          }
+        },
+        "_magnitude_config": {
+          "depth": 2,
+          "acceptance": 0.8,
+          "hint_layers": [
+            2,
+            3,
+            4
+          ],
+          "ledger_lr": 0.1,
+          "use_ledger": true,
+          "draft_predictor": "adept_like",
+          "history_len": 8
+        },
+        "rep": 1
+      },
+      {
+        "predictor": "magnitude_sim",
+        "backend": "magnitude_sim",
+        "residency": 0.3,
+        "capacity_per_layer": 19,
+        "prefetch_mode": "budget",
+        "generator_mode": "default",
+        "hit_rate": 0.9271955128205128,
+        "prefetch_precision": 0.6059113300492611,
+        "decode_tok_s": 25.298931199575325,
+        "stall_ms_per_token": 9.527361535999843,
+        "ssd_bytes_per_token": 50474953.38666666,
+        "cache_evictions": 8145843,
+        "latency_ms_mean": 0.0,
+        "latency_ms_p95": 0.0,
+        "latency_ms_max": 0.0,
+        "n_tokens": 1200,
+        "n_pairs": 31200,
+        "compute_ms_per_token": 30.0,
+        "per_layer": {
+          "0": {
+            "hit_rate": 0.9263888888888889,
+            "prefetch_precision": 0.37142857142857144,
+            "actual_experts": 7200,
+            "prefetched": 35,
+            "prefetched_hits": 13
+          },
+          "1": {
+            "hit_rate": 0.935,
+            "prefetch_precision": 0.41379310344827586,
+            "actual_experts": 7200,
+            "prefetched": 29,
+            "prefetched_hits": 12
+          },
+          "2": {
+            "hit_rate": 0.93125,
+            "prefetch_precision": 0.5925925925925926,
+            "actual_experts": 7200,
+            "prefetched": 27,
+            "prefetched_hits": 16
+          },
+          "3": {
+            "hit_rate": 0.9193055555555556,
+            "prefetch_precision": 0.4411764705882353,
+            "actual_experts": 7200,
+            "prefetched": 34,
+            "prefetched_hits": 15
+          },
+          "4": {
+            "hit_rate": 0.9348611111111111,
+            "prefetch_precision": 0.6956521739130435,
+            "actual_experts": 7200,
+            "prefetched": 23,
+            "prefetched_hits": 16
+          },
+          "5": {
+            "hit_rate": 0.93125,
+            "prefetch_precision": 0.6923076923076923,
+            "actual_experts": 7200,
+            "prefetched": 26,
+            "prefetched_hits": 18
+          },
+          "6": {
+            "hit_rate": 0.9343055555555555,
+            "prefetch_precision": 0.47619047619047616,
+            "actual_experts": 7200,
+            "prefetched": 21,
+            "prefetched_hits": 10
+          },
+          "7": {
+            "hit_rate": 0.9308333333333333,
+            "prefetch_precision": 0.6923076923076923,
+            "actual_experts": 7200,
+            "prefetched": 39,
+            "prefetched_hits": 27
+          },
+          "8": {
+            "hit_rate": 0.9318055555555556,
+            "prefetch_precision": 0.6666666666666666,
+            "actual_experts": 7200,
+            "prefetched": 30,
+            "prefetched_hits": 20
+          },
+          "9": {
+            "hit_rate": 0.92875,
+            "prefetch_precision": 0.6428571428571429,
+            "actual_experts": 7200,
+            "prefetched": 28,
+            "prefetched_hits": 18
+          },
+          "10": {
+            "hit_rate": 0.9180555555555555,
+            "prefetch_precision": 0.4878048780487805,
+            "actual_experts": 7200,
+            "prefetched": 41,
+            "prefetched_hits": 20
+          },
+          "11": {
+            "hit_rate": 0.9295833333333333,
+            "prefetch_precision": 0.7272727272727273,
+            "actual_experts": 7200,
+            "prefetched": 33,
+            "prefetched_hits": 24
+          },
+          "12": {
+            "hit_rate": 0.9301388888888888,
+            "prefetch_precision": 0.6129032258064516,
+            "actual_experts": 7200,
+            "prefetched": 31,
+            "prefetched_hits": 19
+          },
+          "13": {
+            "hit_rate": 0.9202777777777778,
+            "prefetch_precision": 0.48717948717948717,
+            "actual_experts": 7200,
+            "prefetched": 39,
+            "prefetched_hits": 19
+          },
+          "14": {
+            "hit_rate": 0.9319444444444445,
+            "prefetch_precision": 0.7586206896551724,
+            "actual_experts": 7200,
+            "prefetched": 29,
+            "prefetched_hits": 22
+          },
+          "15": {
+            "hit_rate": 0.9158333333333334,
+            "prefetch_precision": 0.6774193548387096,
+            "actual_experts": 7200,
+            "prefetched": 31,
+            "prefetched_hits": 21
+          },
+          "16": {
+            "hit_rate": 0.9236111111111112,
+            "prefetch_precision": 0.6176470588235294,
+            "actual_experts": 7200,
+            "prefetched": 34,
+            "prefetched_hits": 21
+          },
+          "17": {
+            "hit_rate": 0.9281944444444444,
+            "prefetch_precision": 0.8,
+            "actual_experts": 7200,
+            "prefetched": 20,
+            "prefetched_hits": 16
+          },
+          "18": {
+            "hit_rate": 0.9344444444444444,
+            "prefetch_precision": 0.7142857142857143,
+            "actual_experts": 7200,
+            "prefetched": 21,
+            "prefetched_hits": 15
+          },
+          "19": {
+            "hit_rate": 0.9229166666666667,
+            "prefetch_precision": 0.5675675675675675,
+            "actual_experts": 7200,
+            "prefetched": 37,
+            "prefetched_hits": 21
+          },
+          "20": {
+            "hit_rate": 0.9329166666666666,
+            "prefetch_precision": 0.7096774193548387,
+            "actual_experts": 7200,
+            "prefetched": 31,
+            "prefetched_hits": 22
+          },
+          "21": {
+            "hit_rate": 0.9179166666666667,
+            "prefetch_precision": 0.6571428571428571,
+            "actual_experts": 7200,
+            "prefetched": 35,
+            "prefetched_hits": 23
+          },
+          "22": {
+            "hit_rate": 0.9336111111111111,
+            "prefetch_precision": 0.8076923076923077,
+            "actual_experts": 7200,
+            "prefetched": 26,
+            "prefetched_hits": 21
+          },
+          "23": {
+            "hit_rate": 0.9183333333333333,
+            "prefetch_precision": 0.5757575757575758,
+            "actual_experts": 7200,
+            "prefetched": 33,
+            "prefetched_hits": 19
+          },
+          "24": {
+            "hit_rate": 0.9225,
+            "prefetch_precision": 0.6216216216216216,
+            "actual_experts": 7200,
+            "prefetched": 37,
+            "prefetched_hits": 23
+          },
+          "25": {
+            "hit_rate": 0.9230555555555555,
+            "prefetch_precision": 0.5,
+            "actual_experts": 7200,
+            "prefetched": 42,
+            "prefetched_hits": 21
+          }
+        },
+        "_magnitude_config": {
+          "depth": 2,
+          "acceptance": 0.8,
+          "hint_layers": [
+            2,
+            3,
+            4
+          ],
+          "ledger_lr": 0.1,
+          "use_ledger": true,
+          "draft_predictor": "adept_like",
+          "history_len": 8
+        },
+        "rep": 2
+      },
+      {
+        "predictor": "magnitude_sim",
+        "backend": "magnitude_sim",
+        "residency": 0.45,
+        "capacity_per_layer": 29,
+        "prefetch_mode": "budget",
+        "generator_mode": "default",
+        "hit_rate": 0.9663514957264957,
+        "prefetch_precision": 0.5770392749244713,
+        "decode_tok_s": 29.06696201585597,
+        "stall_ms_per_token": 4.403320149333183,
+        "ssd_bytes_per_token": 23173529.6,
+        "cache_evictions": 3464418,
+        "latency_ms_mean": 0.0,
+        "latency_ms_p95": 0.0,
+        "latency_ms_max": 0.0,
+        "n_tokens": 1200,
+        "n_pairs": 31200,
+        "compute_ms_per_token": 30.0,
+        "per_layer": {
+          "0": {
+            "hit_rate": 0.9658333333333333,
+            "prefetch_precision": 0.46153846153846156,
+            "actual_experts": 7200,
+            "prefetched": 13,
+            "prefetched_hits": 6
+          },
+          "1": {
+            "hit_rate": 0.9702777777777778,
+            "prefetch_precision": 0.3,
+            "actual_experts": 7200,
+            "prefetched": 10,
+            "prefetched_hits": 3
+          },
+          "2": {
+            "hit_rate": 0.9663888888888889,
+            "prefetch_precision": 0.5,
+            "actual_experts": 7200,
+            "prefetched": 10,
+            "prefetched_hits": 5
+          },
+          "3": {
+            "hit_rate": 0.9654166666666667,
+            "prefetch_precision": 0.5384615384615384,
+            "actual_experts": 7200,
+            "prefetched": 13,
+            "prefetched_hits": 7
+          },
+          "4": {
+            "hit_rate": 0.9672222222222222,
+            "prefetch_precision": 0.7142857142857143,
+            "actual_experts": 7200,
+            "prefetched": 7,
+            "prefetched_hits": 5
+          },
+          "5": {
+            "hit_rate": 0.9668055555555556,
+            "prefetch_precision": 0.8181818181818182,
+            "actual_experts": 7200,
+            "prefetched": 11,
+            "prefetched_hits": 9
+          },
+          "6": {
+            "hit_rate": 0.9675,
+            "prefetch_precision": 0.5,
+            "actual_experts": 7200,
+            "prefetched": 10,
+            "prefetched_hits": 5
+          },
+          "7": {
+            "hit_rate": 0.9672222222222222,
+            "prefetch_precision": 0.7692307692307693,
+            "actual_experts": 7200,
+            "prefetched": 13,
+            "prefetched_hits": 10
+          },
+          "8": {
+            "hit_rate": 0.9688888888888889,
+            "prefetch_precision": 0.7272727272727273,
+            "actual_experts": 7200,
+            "prefetched": 11,
+            "prefetched_hits": 8
+          },
+          "9": {
+            "hit_rate": 0.9656944444444444,
+            "prefetch_precision": 0.46153846153846156,
+            "actual_experts": 7200,
+            "prefetched": 13,
+            "prefetched_hits": 6
+          },
+          "10": {
+            "hit_rate": 0.9647222222222223,
+            "prefetch_precision": 0.42857142857142855,
+            "actual_experts": 7200,
+            "prefetched": 14,
+            "prefetched_hits": 6
+          },
+          "11": {
+            "hit_rate": 0.9655555555555555,
+            "prefetch_precision": 0.45454545454545453,
+            "actual_experts": 7200,
+            "prefetched": 11,
+            "prefetched_hits": 5
+          },
+          "12": {
+            "hit_rate": 0.9661111111111111,
+            "prefetch_precision": 0.5,
+            "actual_experts": 7200,
+            "prefetched": 14,
+            "prefetched_hits": 7
+          },
+          "13": {
+            "hit_rate": 0.9651388888888889,
+            "prefetch_precision": 0.47058823529411764,
+            "actual_experts": 7200,
+            "prefetched": 17,
+            "prefetched_hits": 8
+          },
+          "14": {
+            "hit_rate": 0.9694444444444444,
+            "prefetch_precision": 0.6153846153846154,
+            "actual_experts": 7200,
+            "prefetched": 13,
+            "prefetched_hits": 8
+          },
+          "15": {
+            "hit_rate": 0.9634722222222222,
+            "prefetch_precision": 0.6428571428571429,
+            "actual_experts": 7200,
+            "prefetched": 14,
+            "prefetched_hits": 9
+          },
+          "16": {
+            "hit_rate": 0.9659722222222222,
+            "prefetch_precision": 0.4,
+            "actual_experts": 7200,
+            "prefetched": 15,
+            "prefetched_hits": 6
+          },
+          "17": {
+            "hit_rate": 0.9665277777777778,
+            "prefetch_precision": 0.5384615384615384,
+            "actual_experts": 7200,
+            "prefetched": 13,
+            "prefetched_hits": 7
+          },
+          "18": {
+            "hit_rate": 0.9672222222222222,
+            "prefetch_precision": 0.6666666666666666,
+            "actual_experts": 7200,
+            "prefetched": 15,
+            "prefetched_hits": 10
+          },
+          "19": {
+            "hit_rate": 0.965,
+            "prefetch_precision": 0.5294117647058824,
+            "actual_experts": 7200,
+            "prefetched": 17,
+            "prefetched_hits": 9
+          },
+          "20": {
+            "hit_rate": 0.9690277777777778,
+            "prefetch_precision": 0.8181818181818182,
+            "actual_experts": 7200,
+            "prefetched": 11,
+            "prefetched_hits": 9
+          },
+          "21": {
+            "hit_rate": 0.9622222222222222,
+            "prefetch_precision": 0.6153846153846154,
+            "actual_experts": 7200,
+            "prefetched": 13,
+            "prefetched_hits": 8
+          },
+          "22": {
+            "hit_rate": 0.9680555555555556,
+            "prefetch_precision": 0.7777777777777778,
+            "actual_experts": 7200,
+            "prefetched": 9,
+            "prefetched_hits": 7
+          },
+          "23": {
+            "hit_rate": 0.9636111111111111,
+            "prefetch_precision": 0.631578947368421,
+            "actual_experts": 7200,
+            "prefetched": 19,
+            "prefetched_hits": 12
+          },
+          "24": {
+            "hit_rate": 0.9655555555555555,
+            "prefetch_precision": 0.6153846153846154,
+            "actual_experts": 7200,
+            "prefetched": 13,
+            "prefetched_hits": 8
+          },
+          "25": {
+            "hit_rate": 0.96625,
+            "prefetch_precision": 0.6666666666666666,
+            "actual_experts": 7200,
+            "prefetched": 12,
+            "prefetched_hits": 8
+          }
+        },
+        "_magnitude_config": {
+          "depth": 2,
+          "acceptance": 0.8,
+          "hint_layers": [
+            2,
+            3,
+            4
+          ],
+          "ledger_lr": 0.1,
+          "use_ledger": true,
+          "draft_predictor": "adept_like",
+          "history_len": 8
+        },
+        "rep": 0
+      },
+      {
+        "predictor": "magnitude_sim",
+        "backend": "magnitude_sim",
+        "residency": 0.45,
+        "capacity_per_layer": 29,
+        "prefetch_mode": "budget",
+        "generator_mode": "default",
+        "hit_rate": 0.9668215811965812,
+        "prefetch_precision": 0.6724137931034483,
+        "decode_tok_s": 29.1190296528246,
+        "stall_ms_per_token": 4.34180369066653,
+        "ssd_bytes_per_token": 22722641.92,
+        "cache_evictions": 3425264,
+        "latency_ms_mean": 0.0,
+        "latency_ms_p95": 0.0,
+        "latency_ms_max": 0.0,
+        "n_tokens": 1200,
+        "n_pairs": 31200,
+        "compute_ms_per_token": 30.0,
+        "per_layer": {
+          "0": {
+            "hit_rate": 0.9656944444444444,
+            "prefetch_precision": 0.5,
+            "actual_experts": 7200,
+            "prefetched": 12,
+            "prefetched_hits": 6
+          },
+          "1": {
+            "hit_rate": 0.9702777777777778,
+            "prefetch_precision": 0.5,
+            "actual_experts": 7200,
+            "prefetched": 8,
+            "prefetched_hits": 4
+          },
+          "2": {
+            "hit_rate": 0.9673611111111111,
+            "prefetch_precision": 0.5,
+            "actual_experts": 7200,
+            "prefetched": 8,
+            "prefetched_hits": 4
+          },
+          "3": {
+            "hit_rate": 0.965,
+            "prefetch_precision": 0.8888888888888888,
+            "actual_experts": 7200,
+            "prefetched": 9,
+            "prefetched_hits": 8
+          },
+          "4": {
+            "hit_rate": 0.9672222222222222,
+            "prefetch_precision": 0.8,
+            "actual_experts": 7200,
+            "prefetched": 5,
+            "prefetched_hits": 4
+          },
+          "5": {
+            "hit_rate": 0.9670833333333333,
+            "prefetch_precision": 0.75,
+            "actual_experts": 7200,
+            "prefetched": 12,
+            "prefetched_hits": 9
+          },
+          "6": {
+            "hit_rate": 0.9676388888888889,
+            "prefetch_precision": 0.6363636363636364,
+            "actual_experts": 7200,
+            "prefetched": 11,
+            "prefetched_hits": 7
+          },
+          "7": {
+            "hit_rate": 0.9668055555555556,
+            "prefetch_precision": 0.8888888888888888,
+            "actual_experts": 7200,
+            "prefetched": 9,
+            "prefetched_hits": 8
+          },
+          "8": {
+            "hit_rate": 0.9681944444444445,
+            "prefetch_precision": 0.5,
+            "actual_experts": 7200,
+            "prefetched": 6,
+            "prefetched_hits": 3
+          },
+          "9": {
+            "hit_rate": 0.9688888888888889,
+            "prefetch_precision": 0.8,
+            "actual_experts": 7200,
+            "prefetched": 5,
+            "prefetched_hits": 4
+          },
+          "10": {
+            "hit_rate": 0.9647222222222223,
+            "prefetch_precision": 0.7692307692307693,
+            "actual_experts": 7200,
+            "prefetched": 13,
+            "prefetched_hits": 10
+          },
+          "11": {
+            "hit_rate": 0.9659722222222222,
+            "prefetch_precision": 0.5833333333333334,
+            "actual_experts": 7200,
+            "prefetched": 12,
+            "prefetched_hits": 7
+          },
+          "12": {
+            "hit_rate": 0.9686111111111111,
+            "prefetch_precision": 0.6666666666666666,
+            "actual_experts": 7200,
+            "prefetched": 12,
+            "prefetched_hits": 8
+          },
+          "13": {
+            "hit_rate": 0.9645833333333333,
+            "prefetch_precision": 0.5,
+            "actual_experts": 7200,
+            "prefetched": 12,
+            "prefetched_hits": 6
+          },
+          "14": {
+            "hit_rate": 0.9694444444444444,
+            "prefetch_precision": 0.6363636363636364,
+            "actual_experts": 7200,
+            "prefetched": 11,
+            "prefetched_hits": 7
+          },
+          "15": {
+            "hit_rate": 0.9631944444444445,
+            "prefetch_precision": 0.6363636363636364,
+            "actual_experts": 7200,
+            "prefetched": 11,
+            "prefetched_hits": 7
+          },
+          "16": {
+            "hit_rate": 0.9656944444444444,
+            "prefetch_precision": 0.6666666666666666,
+            "actual_experts": 7200,
+            "prefetched": 15,
+            "prefetched_hits": 10
+          },
+          "17": {
+            "hit_rate": 0.9665277777777778,
+            "prefetch_precision": 0.8461538461538461,
+            "actual_experts": 7200,
+            "prefetched": 13,
+            "prefetched_hits": 11
+          },
+          "18": {
+            "hit_rate": 0.9669444444444445,
+            "prefetch_precision": 0.8333333333333334,
+            "actual_experts": 7200,
+            "prefetched": 12,
+            "prefetched_hits": 10
+          },
+          "19": {
+            "hit_rate": 0.9679166666666666,
+            "prefetch_precision": 0.6923076923076923,
+            "actual_experts": 7200,
+            "prefetched": 13,
+            "prefetched_hits": 9
+          },
+          "20": {
+            "hit_rate": 0.9719444444444445,
+            "prefetch_precision": 0.75,
+            "actual_experts": 7200,
+            "prefetched": 12,
+            "prefetched_hits": 9
+          },
+          "21": {
+            "hit_rate": 0.9633333333333334,
+            "prefetch_precision": 0.4444444444444444,
+            "actual_experts": 7200,
+            "prefetched": 9,
+            "prefetched_hits": 4
+          },
+          "22": {
+            "hit_rate": 0.9683333333333334,
+            "prefetch_precision": 0.8181818181818182,
+            "actual_experts": 7200,
+            "prefetched": 11,
+            "prefetched_hits": 9
+          },
+          "23": {
+            "hit_rate": 0.9631944444444445,
+            "prefetch_precision": 0.6,
+            "actual_experts": 7200,
+            "prefetched": 15,
+            "prefetched_hits": 9
+          },
+          "24": {
+            "hit_rate": 0.9659722222222222,
+            "prefetch_precision": 0.7647058823529411,
+            "actual_experts": 7200,
+            "prefetched": 17,
+            "prefetched_hits": 13
+          },
+          "25": {
+            "hit_rate": 0.9668055555555556,
+            "prefetch_precision": 0.5294117647058824,
+            "actual_experts": 7200,
+            "prefetched": 17,
+            "prefetched_hits": 9
+          }
+        },
+        "_magnitude_config": {
+          "depth": 2,
+          "acceptance": 0.8,
+          "hint_layers": [
+            2,
+            3,
+            4
+          ],
+          "ledger_lr": 0.1,
+          "use_ledger": true,
+          "draft_predictor": "adept_like",
+          "history_len": 8
+        },
+        "rep": 1
+      },
+      {
+        "predictor": "magnitude_sim",
+        "backend": "magnitude_sim",
+        "residency": 0.45,
+        "capacity_per_layer": 29,
+        "prefetch_mode": "budget",
+        "generator_mode": "default",
+        "hit_rate": 0.9666025641025641,
+        "prefetch_precision": 0.635483870967742,
+        "decode_tok_s": 29.09474767798414,
+        "stall_ms_per_token": 4.370464767999873,
+        "ssd_bytes_per_token": 22935852.373333335,
+        "cache_evictions": 3431489,
+        "latency_ms_mean": 0.0,
+        "latency_ms_p95": 0.0,
+        "latency_ms_max": 0.0,
+        "n_tokens": 1200,
+        "n_pairs": 31200,
+        "compute_ms_per_token": 30.0,
+        "per_layer": {
+          "0": {
+            "hit_rate": 0.9654166666666667,
+            "prefetch_precision": 0.36363636363636365,
+            "actual_experts": 7200,
+            "prefetched": 11,
+            "prefetched_hits": 4
+          },
+          "1": {
+            "hit_rate": 0.9702777777777778,
+            "prefetch_precision": 0.5555555555555556,
+            "actual_experts": 7200,
+            "prefetched": 9,
+            "prefetched_hits": 5
+          },
+          "2": {
+            "hit_rate": 0.9675,
+            "prefetch_precision": 0.6,
+            "actual_experts": 7200,
+            "prefetched": 10,
+            "prefetched_hits": 6
+          },
+          "3": {
+            "hit_rate": 0.9648611111111111,
+            "prefetch_precision": 0.5555555555555556,
+            "actual_experts": 7200,
+            "prefetched": 9,
+            "prefetched_hits": 5
+          },
+          "4": {
+            "hit_rate": 0.9681944444444445,
+            "prefetch_precision": 0.875,
+            "actual_experts": 7200,
+            "prefetched": 8,
+            "prefetched_hits": 7
+          },
+          "5": {
+            "hit_rate": 0.9669444444444445,
+            "prefetch_precision": 0.8461538461538461,
+            "actual_experts": 7200,
+            "prefetched": 13,
+            "prefetched_hits": 11
+          },
+          "6": {
+            "hit_rate": 0.9670833333333333,
+            "prefetch_precision": 0.625,
+            "actual_experts": 7200,
+            "prefetched": 8,
+            "prefetched_hits": 5
+          },
+          "7": {
+            "hit_rate": 0.9673611111111111,
+            "prefetch_precision": 0.6,
+            "actual_experts": 7200,
+            "prefetched": 10,
+            "prefetched_hits": 6
+          },
+          "8": {
+            "hit_rate": 0.9683333333333334,
+            "prefetch_precision": 0.7142857142857143,
+            "actual_experts": 7200,
+            "prefetched": 7,
+            "prefetched_hits": 5
+          },
+          "9": {
+            "hit_rate": 0.9670833333333333,
+            "prefetch_precision": 0.7142857142857143,
+            "actual_experts": 7200,
+            "prefetched": 14,
+            "prefetched_hits": 10
+          },
+          "10": {
+            "hit_rate": 0.9645833333333333,
+            "prefetch_precision": 0.45454545454545453,
+            "actual_experts": 7200,
+            "prefetched": 11,
+            "prefetched_hits": 5
+          },
+          "11": {
+            "hit_rate": 0.9654166666666667,
+            "prefetch_precision": 0.4,
+            "actual_experts": 7200,
+            "prefetched": 10,
+            "prefetched_hits": 4
+          },
+          "12": {
+            "hit_rate": 0.96875,
+            "prefetch_precision": 0.7142857142857143,
+            "actual_experts": 7200,
+            "prefetched": 14,
+            "prefetched_hits": 10
+          },
+          "13": {
+            "hit_rate": 0.9636111111111111,
+            "prefetch_precision": 0.4,
+            "actual_experts": 7200,
+            "prefetched": 15,
+            "prefetched_hits": 6
+          },
+          "14": {
+            "hit_rate": 0.9694444444444444,
+            "prefetch_precision": 0.6666666666666666,
+            "actual_experts": 7200,
+            "prefetched": 12,
+            "prefetched_hits": 8
+          },
+          "15": {
+            "hit_rate": 0.9619444444444445,
+            "prefetch_precision": 0.6923076923076923,
+            "actual_experts": 7200,
+            "prefetched": 13,
+            "prefetched_hits": 9
+          },
+          "16": {
+            "hit_rate": 0.9663888888888889,
+            "prefetch_precision": 0.47058823529411764,
+            "actual_experts": 7200,
+            "prefetched": 17,
+            "prefetched_hits": 8
+          },
+          "17": {
+            "hit_rate": 0.9673611111111111,
+            "prefetch_precision": 0.8125,
+            "actual_experts": 7200,
+            "prefetched": 16,
+            "prefetched_hits": 13
+          },
+          "18": {
+            "hit_rate": 0.9669444444444445,
+            "prefetch_precision": 0.9166666666666666,
+            "actual_experts": 7200,
+            "prefetched": 12,
+            "prefetched_hits": 11
+          },
+          "19": {
+            "hit_rate": 0.9661111111111111,
+            "prefetch_precision": 0.5294117647058824,
+            "actual_experts": 7200,
+            "prefetched": 17,
+            "prefetched_hits": 9
+          },
+          "20": {
+            "hit_rate": 0.9718055555555556,
+            "prefetch_precision": 0.6923076923076923,
+            "actual_experts": 7200,
+            "prefetched": 13,
+            "prefetched_hits": 9
+          },
+          "21": {
+            "hit_rate": 0.9631944444444445,
+            "prefetch_precision": 0.5714285714285714,
+            "actual_experts": 7200,
+            "prefetched": 7,
+            "prefetched_hits": 4
+          },
+          "22": {
+            "hit_rate": 0.9684722222222222,
+            "prefetch_precision": 1.0,
+            "actual_experts": 7200,
+            "prefetched": 12,
+            "prefetched_hits": 12
+          },
+          "23": {
+            "hit_rate": 0.9629166666666666,
+            "prefetch_precision": 0.6428571428571429,
+            "actual_experts": 7200,
+            "prefetched": 14,
+            "prefetched_hits": 9
+          },
+          "24": {
+            "hit_rate": 0.9656944444444444,
+            "prefetch_precision": 0.5333333333333333,
+            "actual_experts": 7200,
+            "prefetched": 15,
+            "prefetched_hits": 8
+          },
+          "25": {
+            "hit_rate": 0.9659722222222222,
+            "prefetch_precision": 0.6153846153846154,
+            "actual_experts": 7200,
+            "prefetched": 13,
+            "prefetched_hits": 8
+          }
+        },
+        "_magnitude_config": {
+          "depth": 2,
+          "acceptance": 0.8,
+          "hint_layers": [
+            2,
+            3,
+            4
+          ],
+          "ledger_lr": 0.1,
+          "use_ledger": true,
+          "draft_predictor": "adept_like",
+          "history_len": 8
+        },
+        "rep": 2
+      },
+      {
+        "predictor": "magnitude_sim",
+        "backend": "magnitude_sim",
+        "residency": 0.6,
+        "capacity_per_layer": 38,
+        "prefetch_mode": "budget",
+        "generator_mode": "default",
+        "hit_rate": 0.9851602564102564,
+        "prefetch_precision": 0.4811320754716981,
+        "decode_tok_s": 31.306779979805263,
+        "stall_ms_per_token": 1.9419627520000275,
+        "ssd_bytes_per_token": 10080310.613333333,
+        "cache_evictions": 1148960,
+        "latency_ms_mean": 0.0,
+        "latency_ms_p95": 0.0,
+        "latency_ms_max": 0.0,
+        "n_tokens": 1200,
+        "n_pairs": 31200,
+        "compute_ms_per_token": 30.0,
+        "per_layer": {
+          "0": {
+            "hit_rate": 0.9861111111111112,
+            "prefetch_precision": 0.625,
+            "actual_experts": 7200,
+            "prefetched": 8,
+            "prefetched_hits": 5
+          },
+          "1": {
+            "hit_rate": 0.9861111111111112,
+            "prefetch_precision": 0.2,
+            "actual_experts": 7200,
+            "prefetched": 5,
+            "prefetched_hits": 1
+          },
+          "2": {
+            "hit_rate": 0.9854166666666667,
+            "prefetch_precision": 0.0,
+            "actual_experts": 7200,
+            "prefetched": 1,
+            "prefetched_hits": 0
+          },
+          "3": {
+            "hit_rate": 0.9851388888888889,
+            "prefetch_precision": 0.3333333333333333,
+            "actual_experts": 7200,
+            "prefetched": 3,
+            "prefetched_hits": 1
+          },
+          "4": {
+            "hit_rate": 0.9855555555555555,
+            "prefetch_precision": 0.5,
+            "actual_experts": 7200,
+            "prefetched": 4,
+            "prefetched_hits": 2
+          },
+          "5": {
+            "hit_rate": 0.9855555555555555,
+            "prefetch_precision": 0.25,
+            "actual_experts": 7200,
+            "prefetched": 4,
+            "prefetched_hits": 1
+          },
+          "6": {
+            "hit_rate": 0.9859722222222222,
+            "prefetch_precision": 1.0,
+            "actual_experts": 7200,
+            "prefetched": 1,
+            "prefetched_hits": 1
+          },
+          "7": {
+            "hit_rate": 0.9861111111111112,
+            "prefetch_precision": 0.4,
+            "actual_experts": 7200,
+            "prefetched": 5,
+            "prefetched_hits": 2
+          },
+          "8": {
+            "hit_rate": 0.9858333333333333,
+            "prefetch_precision": 0.5,
+            "actual_experts": 7200,
+            "prefetched": 6,
+            "prefetched_hits": 3
+          },
+          "9": {
+            "hit_rate": 0.9858333333333333,
+            "prefetch_precision": 0.4,
+            "actual_experts": 7200,
+            "prefetched": 5,
+            "prefetched_hits": 2
+          },
+          "10": {
+            "hit_rate": 0.9834722222222222,
+            "prefetch_precision": 0.8,
+            "actual_experts": 7200,
+            "prefetched": 5,
+            "prefetched_hits": 4
+          },
+          "11": {
+            "hit_rate": 0.9854166666666667,
+            "prefetch_precision": 0.5,
+            "actual_experts": 7200,
+            "prefetched": 4,
+            "prefetched_hits": 2
+          },
+          "12": {
+            "hit_rate": 0.9858333333333333,
+            "prefetch_precision": 0.6,
+            "actual_experts": 7200,
+            "prefetched": 5,
+            "prefetched_hits": 3
+          },
+          "13": {
+            "hit_rate": 0.9848611111111111,
+            "prefetch_precision": 0.25,
+            "actual_experts": 7200,
+            "prefetched": 4,
+            "prefetched_hits": 1
+          },
+          "14": {
+            "hit_rate": 0.9859722222222222,
+            "prefetch_precision": 0.25,
+            "actual_experts": 7200,
+            "prefetched": 4,
+            "prefetched_hits": 1
+          },
+          "15": {
+            "hit_rate": 0.9790277777777778,
+            "prefetch_precision": 0.5714285714285714,
+            "actual_experts": 7200,
+            "prefetched": 7,
+            "prefetched_hits": 4
+          },
+          "16": {
+            "hit_rate": 0.9851388888888889,
+            "prefetch_precision": 0.5,
+            "actual_experts": 7200,
+            "prefetched": 4,
+            "prefetched_hits": 2
+          },
+          "17": {
+            "hit_rate": 0.9858333333333333,
+            "prefetch_precision": 0.5,
+            "actual_experts": 7200,
+            "prefetched": 4,
+            "prefetched_hits": 2
+          },
+          "18": {
+            "hit_rate": 0.9858333333333333,
+            "prefetch_precision": 0.8,
+            "actual_experts": 7200,
+            "prefetched": 5,
+            "prefetched_hits": 4
+          },
+          "19": {
+            "hit_rate": 0.9855555555555555,
+            "prefetch_precision": 0.3333333333333333,
+            "actual_experts": 7200,
+            "prefetched": 6,
+            "prefetched_hits": 2
+          },
+          "20": {
+            "hit_rate": 0.9856944444444444,
+            "prefetch_precision": 0.25,
+            "actual_experts": 7200,
+            "prefetched": 4,
+            "prefetched_hits": 1
+          },
+          "21": {
+            "hit_rate": 0.9841666666666666,
+            "prefetch_precision": null,
+            "actual_experts": 7200,
+            "prefetched": 0,
+            "prefetched_hits": 0
+          },
+          "22": {
+            "hit_rate": 0.9858333333333333,
+            "prefetch_precision": 0.8,
+            "actual_experts": 7200,
+            "prefetched": 5,
+            "prefetched_hits": 4
+          },
+          "23": {
+            "hit_rate": 0.9841666666666666,
+            "prefetch_precision": 0.0,
+            "actual_experts": 7200,
+            "prefetched": 1,
+            "prefetched_hits": 0
+          },
+          "24": {
+            "hit_rate": 0.9843055555555555,
+            "prefetch_precision": 0.5,
+            "actual_experts": 7200,
+            "prefetched": 2,
+            "prefetched_hits": 1
+          },
+          "25": {
+            "hit_rate": 0.9854166666666667,
+            "prefetch_precision": 0.5,
+            "actual_experts": 7200,
+            "prefetched": 4,
+            "prefetched_hits": 2
+          }
+        },
+        "_magnitude_config": {
+          "depth": 2,
+          "acceptance": 0.8,
+          "hint_layers": [
+            2,
+            3,
+            4
+          ],
+          "ledger_lr": 0.1,
+          "use_ledger": true,
+          "draft_predictor": "adept_like",
+          "history_len": 8
+        },
+        "rep": 0
+      },
+      {
+        "predictor": "magnitude_sim",
+        "backend": "magnitude_sim",
+        "residency": 0.6,
+        "capacity_per_layer": 38,
+        "prefetch_mode": "budget",
+        "generator_mode": "default",
+        "hit_rate": 0.9852938034188035,
+        "prefetch_precision": 0.7,
+        "decode_tok_s": 31.323918098398124,
+        "stall_ms_per_token": 1.92448648533336,
+        "ssd_bytes_per_token": 9937005.226666667,
+        "cache_evictions": 1123792,
+        "latency_ms_mean": 0.0,
+        "latency_ms_p95": 0.0,
+        "latency_ms_max": 0.0,
+        "n_tokens": 1200,
+        "n_pairs": 31200,
+        "compute_ms_per_token": 30.0,
+        "per_layer": {
+          "0": {
+            "hit_rate": 0.9855555555555555,
+            "prefetch_precision": 0.25,
+            "actual_experts": 7200,
+            "prefetched": 4,
+            "prefetched_hits": 1
+          },
+          "1": {
+            "hit_rate": 0.9858333333333333,
+            "prefetch_precision": 0.6666666666666666,
+            "actual_experts": 7200,
+            "prefetched": 3,
+            "prefetched_hits": 2
+          },
+          "2": {
+            "hit_rate": 0.9858333333333333,
+            "prefetch_precision": 0.5,
+            "actual_experts": 7200,
+            "prefetched": 4,
+            "prefetched_hits": 2
+          },
+          "3": {
+            "hit_rate": 0.9851388888888889,
+            "prefetch_precision": 0.6666666666666666,
+            "actual_experts": 7200,
+            "prefetched": 3,
+            "prefetched_hits": 2
+          },
+          "4": {
+            "hit_rate": 0.9854166666666667,
+            "prefetch_precision": 1.0,
+            "actual_experts": 7200,
+            "prefetched": 2,
+            "prefetched_hits": 2
+          },
+          "5": {
+            "hit_rate": 0.9854166666666667,
+            "prefetch_precision": 1.0,
+            "actual_experts": 7200,
+            "prefetched": 3,
+            "prefetched_hits": 3
+          },
+          "6": {
+            "hit_rate": 0.98625,
+            "prefetch_precision": 0.6666666666666666,
+            "actual_experts": 7200,
+            "prefetched": 3,
+            "prefetched_hits": 2
+          },
+          "7": {
+            "hit_rate": 0.9858333333333333,
+            "prefetch_precision": 0.6666666666666666,
+            "actual_experts": 7200,
+            "prefetched": 3,
+            "prefetched_hits": 2
+          },
+          "8": {
+            "hit_rate": 0.9855555555555555,
+            "prefetch_precision": 0.5,
+            "actual_experts": 7200,
+            "prefetched": 4,
+            "prefetched_hits": 2
+          },
+          "9": {
+            "hit_rate": 0.9856944444444444,
+            "prefetch_precision": 1.0,
+            "actual_experts": 7200,
+            "prefetched": 3,
+            "prefetched_hits": 3
+          },
+          "10": {
+            "hit_rate": 0.985,
+            "prefetch_precision": 0.5,
+            "actual_experts": 7200,
+            "prefetched": 2,
+            "prefetched_hits": 1
+          },
+          "11": {
+            "hit_rate": 0.9852777777777778,
+            "prefetch_precision": 1.0,
+            "actual_experts": 7200,
+            "prefetched": 3,
+            "prefetched_hits": 3
+          },
+          "12": {
+            "hit_rate": 0.9856944444444444,
+            "prefetch_precision": 0.75,
+            "actual_experts": 7200,
+            "prefetched": 4,
+            "prefetched_hits": 3
+          },
+          "13": {
+            "hit_rate": 0.9848611111111111,
+            "prefetch_precision": 0.5,
+            "actual_experts": 7200,
+            "prefetched": 4,
+            "prefetched_hits": 2
+          },
+          "14": {
+            "hit_rate": 0.9859722222222222,
+            "prefetch_precision": 0.6666666666666666,
+            "actual_experts": 7200,
+            "prefetched": 3,
+            "prefetched_hits": 2
+          },
+          "15": {
+            "hit_rate": 0.9813888888888889,
+            "prefetch_precision": 0.8,
+            "actual_experts": 7200,
+            "prefetched": 5,
+            "prefetched_hits": 4
+          },
+          "16": {
+            "hit_rate": 0.9848611111111111,
+            "prefetch_precision": 0.5,
+            "actual_experts": 7200,
+            "prefetched": 2,
+            "prefetched_hits": 1
+          },
+          "17": {
+            "hit_rate": 0.9861111111111112,
+            "prefetch_precision": 1.0,
+            "actual_experts": 7200,
+            "prefetched": 5,
+            "prefetched_hits": 5
+          },
+          "18": {
+            "hit_rate": 0.9856944444444444,
+            "prefetch_precision": 1.0,
+            "actual_experts": 7200,
+            "prefetched": 3,
+            "prefetched_hits": 3
+          },
+          "19": {
+            "hit_rate": 0.9855555555555555,
+            "prefetch_precision": 0.75,
+            "actual_experts": 7200,
+            "prefetched": 4,
+            "prefetched_hits": 3
+          },
+          "20": {
+            "hit_rate": 0.98625,
+            "prefetch_precision": 0.7142857142857143,
+            "actual_experts": 7200,
+            "prefetched": 7,
+            "prefetched_hits": 5
+          },
+          "21": {
+            "hit_rate": 0.9843055555555555,
+            "prefetch_precision": 1.0,
+            "actual_experts": 7200,
+            "prefetched": 1,
+            "prefetched_hits": 1
+          },
+          "22": {
+            "hit_rate": 0.9855555555555555,
+            "prefetch_precision": 0.6666666666666666,
+            "actual_experts": 7200,
+            "prefetched": 3,
+            "prefetched_hits": 2
+          },
+          "23": {
+            "hit_rate": 0.9843055555555555,
+            "prefetch_precision": 0.5,
+            "actual_experts": 7200,
+            "prefetched": 2,
+            "prefetched_hits": 1
+          },
+          "24": {
+            "hit_rate": 0.9847222222222223,
+            "prefetch_precision": 0.6,
+            "actual_experts": 7200,
+            "prefetched": 5,
+            "prefetched_hits": 3
+          },
+          "25": {
+            "hit_rate": 0.9855555555555555,
+            "prefetch_precision": 0.6,
+            "actual_experts": 7200,
+            "prefetched": 5,
+            "prefetched_hits": 3
+          }
+        },
+        "_magnitude_config": {
+          "depth": 2,
+          "acceptance": 0.8,
+          "hint_layers": [
+            2,
+            3,
+            4
+          ],
+          "ledger_lr": 0.1,
+          "use_ledger": true,
+          "draft_predictor": "adept_like",
+          "history_len": 8
+        },
+        "rep": 1
+      },
+      {
+        "predictor": "magnitude_sim",
+        "backend": "magnitude_sim",
+        "residency": 0.6,
+        "capacity_per_layer": 38,
+        "prefetch_mode": "budget",
+        "generator_mode": "default",
+        "hit_rate": 0.9852777777777778,
+        "prefetch_precision": 0.54,
+        "decode_tok_s": 31.321860533510065,
+        "stall_ms_per_token": 1.9265836373333605,
+        "ssd_bytes_per_token": 9982443.52,
+        "cache_evictions": 1125421,
+        "latency_ms_mean": 0.0,
+        "latency_ms_p95": 0.0,
+        "latency_ms_max": 0.0,
+        "n_tokens": 1200,
+        "n_pairs": 31200,
+        "compute_ms_per_token": 30.0,
+        "per_layer": {
+          "0": {
+            "hit_rate": 0.9855555555555555,
+            "prefetch_precision": 0.4,
+            "actual_experts": 7200,
+            "prefetched": 5,
+            "prefetched_hits": 2
+          },
+          "1": {
+            "hit_rate": 0.9858333333333333,
+            "prefetch_precision": 0.3333333333333333,
+            "actual_experts": 7200,
+            "prefetched": 3,
+            "prefetched_hits": 1
+          },
+          "2": {
+            "hit_rate": 0.9858333333333333,
+            "prefetch_precision": 0.5,
+            "actual_experts": 7200,
+            "prefetched": 4,
+            "prefetched_hits": 2
+          },
+          "3": {
+            "hit_rate": 0.9854166666666667,
+            "prefetch_precision": 0.3333333333333333,
+            "actual_experts": 7200,
+            "prefetched": 6,
+            "prefetched_hits": 2
+          },
+          "4": {
+            "hit_rate": 0.9854166666666667,
+            "prefetch_precision": 0.3333333333333333,
+            "actual_experts": 7200,
+            "prefetched": 3,
+            "prefetched_hits": 1
+          },
+          "5": {
+            "hit_rate": 0.9858333333333333,
+            "prefetch_precision": 0.6666666666666666,
+            "actual_experts": 7200,
+            "prefetched": 6,
+            "prefetched_hits": 4
+          },
+          "6": {
+            "hit_rate": 0.9858333333333333,
+            "prefetch_precision": null,
+            "actual_experts": 7200,
+            "prefetched": 0,
+            "prefetched_hits": 0
+          },
+          "7": {
+            "hit_rate": 0.9859722222222222,
+            "prefetch_precision": 0.42857142857142855,
+            "actual_experts": 7200,
+            "prefetched": 7,
+            "prefetched_hits": 3
+          },
+          "8": {
+            "hit_rate": 0.9855555555555555,
+            "prefetch_precision": 0.5,
+            "actual_experts": 7200,
+            "prefetched": 4,
+            "prefetched_hits": 2
+          },
+          "9": {
+            "hit_rate": 0.9858333333333333,
+            "prefetch_precision": 0.4,
+            "actual_experts": 7200,
+            "prefetched": 5,
+            "prefetched_hits": 2
+          },
+          "10": {
+            "hit_rate": 0.9852777777777778,
+            "prefetch_precision": 0.6,
+            "actual_experts": 7200,
+            "prefetched": 5,
+            "prefetched_hits": 3
+          },
+          "11": {
+            "hit_rate": 0.9852777777777778,
+            "prefetch_precision": 0.3333333333333333,
+            "actual_experts": 7200,
+            "prefetched": 3,
+            "prefetched_hits": 1
+          },
+          "12": {
+            "hit_rate": 0.9855555555555555,
+            "prefetch_precision": 0.6666666666666666,
+            "actual_experts": 7200,
+            "prefetched": 3,
+            "prefetched_hits": 2
+          },
+          "13": {
+            "hit_rate": 0.9847222222222223,
+            "prefetch_precision": 0.3333333333333333,
+            "actual_experts": 7200,
+            "prefetched": 3,
+            "prefetched_hits": 1
+          },
+          "14": {
+            "hit_rate": 0.9865277777777778,
+            "prefetch_precision": 1.0,
+            "actual_experts": 7200,
+            "prefetched": 2,
+            "prefetched_hits": 2
+          },
+          "15": {
+            "hit_rate": 0.9815277777777778,
+            "prefetch_precision": 1.0,
+            "actual_experts": 7200,
+            "prefetched": 6,
+            "prefetched_hits": 6
+          },
+          "16": {
+            "hit_rate": 0.9852777777777778,
+            "prefetch_precision": 0.6,
+            "actual_experts": 7200,
+            "prefetched": 5,
+            "prefetched_hits": 3
+          },
+          "17": {
+            "hit_rate": 0.9859722222222222,
+            "prefetch_precision": 0.6,
+            "actual_experts": 7200,
+            "prefetched": 5,
+            "prefetched_hits": 3
+          },
+          "18": {
+            "hit_rate": 0.9855555555555555,
+            "prefetch_precision": 1.0,
+            "actual_experts": 7200,
+            "prefetched": 2,
+            "prefetched_hits": 2
+          },
+          "19": {
+            "hit_rate": 0.9854166666666667,
+            "prefetch_precision": 0.4,
+            "actual_experts": 7200,
+            "prefetched": 5,
+            "prefetched_hits": 2
+          },
+          "20": {
+            "hit_rate": 0.98625,
+            "prefetch_precision": 0.25,
+            "actual_experts": 7200,
+            "prefetched": 4,
+            "prefetched_hits": 1
+          },
+          "21": {
+            "hit_rate": 0.9845833333333334,
+            "prefetch_precision": 1.0,
+            "actual_experts": 7200,
+            "prefetched": 3,
+            "prefetched_hits": 3
+          },
+          "22": {
+            "hit_rate": 0.9856944444444444,
+            "prefetch_precision": 0.75,
+            "actual_experts": 7200,
+            "prefetched": 4,
+            "prefetched_hits": 3
+          },
+          "23": {
+            "hit_rate": 0.9841666666666666,
+            "prefetch_precision": 0.0,
+            "actual_experts": 7200,
+            "prefetched": 1,
+            "prefetched_hits": 0
+          },
+          "24": {
+            "hit_rate": 0.9844444444444445,
+            "prefetch_precision": 0.3333333333333333,
+            "actual_experts": 7200,
+            "prefetched": 3,
+            "prefetched_hits": 1
+          },
+          "25": {
+            "hit_rate": 0.9838888888888889,
+            "prefetch_precision": 0.6666666666666666,
+            "actual_experts": 7200,
+            "prefetched": 3,
+            "prefetched_hits": 2
+          }
+        },
+        "_magnitude_config": {
+          "depth": 2,
+          "acceptance": 0.8,
+          "hint_layers": [
+            2,
+            3,
+            4
+          ],
+          "ledger_lr": 0.1,
+          "use_ledger": true,
+          "draft_predictor": "adept_like",
+          "history_len": 8
+        },
+        "rep": 2
+      }
+    ],
+    "AAEP_token_history": [
+      {
+        "predictor": "ADEPT-like (token-history)",
+        "backend": "numpy_sim",
+        "residency": 0.3,
+        "capacity_per_layer": 19,
+        "prefetch_mode": "budget",
+        "hit_rate": 0.9424,
+        "prefetch_precision": 0.5895,
+        "decode_tok_s": 26.64,
+        "stall_ms_per_token": 7.543,
+        "ssd_bytes_per_token": 55039754,
+        "cache_evictions": 15253,
+        "latency_ms_mean": 0.00849184,
+        "latency_ms_p95": 0.00879105,
+        "latency_ms_max": 0.017125,
+        "n_tokens": 1200,
+        "n_pairs": 31200,
+        "key": "adept_like",
+        "system": "AAEP",
+        "rep": 0
+      },
+      {
+        "predictor": "ADEPT-like (token-history)",
+        "backend": "numpy_sim",
+        "residency": 0.3,
+        "capacity_per_layer": 19,
+        "prefetch_mode": "budget",
+        "hit_rate": 0.9427,
+        "prefetch_precision": 0.5985,
+        "decode_tok_s": 26.67,
+        "stall_ms_per_token": 7.502,
+        "ssd_bytes_per_token": 54658771,
+        "cache_evictions": 15144,
+        "latency_ms_mean": 0.010280405999999999,
+        "latency_ms_p95": 0.01075,
+        "latency_ms_max": 0.01475,
+        "n_tokens": 1200,
+        "n_pairs": 31200,
+        "key": "adept_like",
+        "system": "AAEP",
+        "rep": 1
+      },
+      {
+        "predictor": "ADEPT-like (token-history)",
+        "backend": "numpy_sim",
+        "residency": 0.3,
+        "capacity_per_layer": 19,
+        "prefetch_mode": "budget",
+        "hit_rate": 0.9425,
+        "prefetch_precision": 0.5978,
+        "decode_tok_s": 26.65,
+        "stall_ms_per_token": 7.522,
+        "ssd_bytes_per_token": 54690228,
+        "cache_evictions": 15153,
+        "latency_ms_mean": 0.010084771999999999,
+        "latency_ms_p95": 0.010502049999999999,
+        "latency_ms_max": 0.019875,
+        "n_tokens": 1200,
+        "n_pairs": 31200,
+        "key": "adept_like",
+        "system": "AAEP",
+        "rep": 2
+      },
+      {
+        "predictor": "ADEPT-like (token-history)",
+        "backend": "numpy_sim",
+        "residency": 0.45,
+        "capacity_per_layer": 29,
+        "prefetch_mode": "budget",
+        "hit_rate": 0.9736,
+        "prefetch_precision": 0.6775,
+        "decode_tok_s": 29.89,
+        "stall_ms_per_token": 3.454,
+        "ssd_bytes_per_token": 23806170,
+        "cache_evictions": 6057,
+        "latency_ms_mean": 0.010233848,
+        "latency_ms_p95": 0.010667,
+        "latency_ms_max": 0.018542,
+        "n_tokens": 1200,
+        "n_pairs": 31200,
+        "key": "adept_like",
+        "system": "AAEP",
+        "rep": 0
+      },
+      {
+        "predictor": "ADEPT-like (token-history)",
+        "backend": "numpy_sim",
+        "residency": 0.45,
+        "capacity_per_layer": 29,
+        "prefetch_mode": "budget",
+        "hit_rate": 0.9735,
+        "prefetch_precision": 0.6638,
+        "decode_tok_s": 29.87,
+        "stall_ms_per_token": 3.473,
+        "ssd_bytes_per_token": 23925009,
+        "cache_evictions": 6091,
+        "latency_ms_mean": 0.010219177999999999,
+        "latency_ms_p95": 0.010708,
+        "latency_ms_max": 0.012167,
+        "n_tokens": 1200,
+        "n_pairs": 31200,
+        "key": "adept_like",
+        "system": "AAEP",
+        "rep": 1
+      },
+      {
+        "predictor": "ADEPT-like (token-history)",
+        "backend": "numpy_sim",
+        "residency": 0.45,
+        "capacity_per_layer": 29,
+        "prefetch_mode": "budget",
+        "hit_rate": 0.9735,
+        "prefetch_precision": 0.6828,
+        "decode_tok_s": 29.88,
+        "stall_ms_per_token": 3.467,
+        "ssd_bytes_per_token": 23827141,
+        "cache_evictions": 6063,
+        "latency_ms_mean": 0.010146837999999998,
+        "latency_ms_p95": 0.01058305,
+        "latency_ms_max": 0.0175,
+        "n_tokens": 1200,
+        "n_pairs": 31200,
+        "key": "adept_like",
+        "system": "AAEP",
+        "rep": 2
+      },
+      {
+        "predictor": "ADEPT-like (token-history)",
+        "backend": "numpy_sim",
+        "residency": 0.6,
+        "capacity_per_layer": 38,
+        "prefetch_mode": "budget",
+        "hit_rate": 0.9875,
+        "prefetch_precision": 0.6927,
+        "decode_tok_s": 31.61,
+        "stall_ms_per_token": 1.634,
+        "ssd_bytes_per_token": 10227111,
+        "cache_evictions": 1938,
+        "latency_ms_mean": 0.010191572,
+        "latency_ms_p95": 0.010583,
+        "latency_ms_max": 0.019833,
+        "n_tokens": 1200,
+        "n_pairs": 31200,
+        "key": "adept_like",
+        "system": "AAEP",
+        "rep": 0
+      },
+      {
+        "predictor": "ADEPT-like (token-history)",
+        "backend": "numpy_sim",
+        "residency": 0.6,
+        "capacity_per_layer": 38,
+        "prefetch_mode": "budget",
+        "hit_rate": 0.9876,
+        "prefetch_precision": 0.6924,
+        "decode_tok_s": 31.62,
+        "stall_ms_per_token": 1.629,
+        "ssd_bytes_per_token": 10269054,
+        "cache_evictions": 1950,
+        "latency_ms_mean": 0.01007262,
+        "latency_ms_p95": 0.0105,
+        "latency_ms_max": 0.012042,
+        "n_tokens": 1200,
+        "n_pairs": 31200,
+        "key": "adept_like",
+        "system": "AAEP",
+        "rep": 1
+      },
+      {
+        "predictor": "ADEPT-like (token-history)",
+        "backend": "numpy_sim",
+        "residency": 0.6,
+        "capacity_per_layer": 38,
+        "prefetch_mode": "budget",
+        "hit_rate": 0.9874,
+        "prefetch_precision": 0.6882,
+        "decode_tok_s": 31.59,
+        "stall_ms_per_token": 1.652,
+        "ssd_bytes_per_token": 10422845,
+        "cache_evictions": 1994,
+        "latency_ms_mean": 0.010291581999999999,
+        "latency_ms_p95": 0.01075,
+        "latency_ms_max": 0.011917,
+        "n_tokens": 1200,
+        "n_pairs": 31200,
+        "key": "adept_like",
+        "system": "AAEP",
+        "rep": 2
+      }
+    ]
+  }
+}

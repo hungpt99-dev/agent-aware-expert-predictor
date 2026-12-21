@@ -1,0 +1,1 @@
+"""Synthetic coding-agent trace generation."""

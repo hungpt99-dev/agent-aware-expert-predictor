@@ -1,0 +1,1 @@
+"""Backend adapters (Pyrite Stream integration + replay simulator)."""
