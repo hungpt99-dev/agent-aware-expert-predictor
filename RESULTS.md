@@ -229,5 +229,24 @@ Raw data: `benchmarks/results/results.json`, `benchmarks/results/results.csv`. W
 - v1 85% hit-rate gate: vacuous at 97.12% on the sticky 12-group trace. Fixed: the sweep extends to 0.10-0.60 and r* is calibrated so LRU hit is 85-89% (r* = 0.12, LRU 87.12%).
 - v1 precision threshold: the v1 72.90% was not reproducible under the current free-mode path because the predictor update was nested in the shared-bandwidth branch (free mode froze at the ~1/64 prior). Fixed in the simulator (documented bug fix, predictor code unchanged); the new r* precision is reported above. The threshold itself is retained but is now measured on the calibrated trace.
 - v1 oracle bound: 1.16x at 0.45; the new sweep reports the bound at every residency and selects r* where it crosses 1.5x.
-- The trace drift (every 75 steps) shifts the hot set to a new group; LRU pays eviction/miss costs there, while agent-aware can use prompt/state to prefetch the new region. The 5% cold injection and 0.60 free-switch rate add further misses. The static control (tool/state do not affect experts) is the negative control for any agent-context advantage.
+- The trace drift (every 75 steps) shifts the hot set to a new group; LRU pays eviction/miss
+  costs there, while agent-aware can use prompt/state to prefetch the new region. The 5% cold
+  injection and 0.60 free-switch rate add further misses. The static control (tool/state do not
+  affect experts) is the negative control for any agent-context advantage.
+
+## 9.9 Prediction-based eviction (separate deliverable)
+
+The prefetch work above leaves the cache's eviction policy as LRU. A follow-up implements
+prediction-based eviction (`ExpertCache` with `next_use`/`hybrid`/`oracle`, plus
+`BasePredictor.predict_scores`) and writes the full matrix, oracle ceiling, and gates to
+[RESULTS_EVICTION.md](RESULTS_EVICTION.md). Anchor from the task brief (real MoE traces):
+evicting the expert whose next use is furthest reduces expert copies by **2.1x vs LRU**;
+**16 tokens** of future lookahead recovers **96%** of that gain; past-frequency-only recovers
+**27%**. In this simulator at r* = 0.12, Agent-aware hybrid reduces copies by **25.8%**
+(52,306 → 38,804) and improves tok/s 23.69 → 25.15, but the strict gates (≥30% copy
+reduction, ≥0.80 next-use recall) are **not** met; the oracle eviction ceiling is 51.2%
+reduction / 0.682 recall, and the hybrid recovers 50.4% of the AgentAware oracle gap and
+46.5% of the full-oracle gap. Reported as a clean negative, not inflated. The full matrix
+(all predictors x policies at 0.12/0.30/0.45/0.60), the oracle ceiling, and proposed fixes
+are in RESULTS_EVICTION.md.
 

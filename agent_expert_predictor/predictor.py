@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import json
 from abc import ABC, abstractmethod
+from dataclasses import replace
 from typing import Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
@@ -323,6 +324,48 @@ class BasePredictor(ABC):
         order = np.lexsort((np.arange(scores.size, dtype=np.int64), -scores))
         return [int(i) for i in order[:top_k]]
 
+    def top_k_from_scores(self, scores: np.ndarray, top_k: int) -> List[int]:
+        """Public, side-effect-free top-K helper (used by eviction scoring)."""
+        return self._top_k(np.asarray(scores, dtype=np.float64), top_k)
+
+    def predict_scores(self, ctx: AgentContext, layer_id: Optional[int] = None) -> np.ndarray:
+        """Return a length-``num_experts`` next-use score vector for ``ctx``.
+
+        This is the eviction-facing inference API. It is deliberately
+        side-effect-free: it does not tick the per-layer delta counter, does
+        not update the model, and does not consume the pending feature. The
+        caller (the cache) may call it repeatedly, including once per future
+        layer in the lookahead window, without changing the predictor's
+        online state or the prefetch prediction.
+
+        ``layer_id`` overrides the context layer for lookahead: the agent
+        fields (prompt/tool/state/token history/prev experts) stay at the
+        current values while the layer-specific prior/features use ``layer_id``.
+        The delta is the one the next ``predict()`` would use (last delta + 1,
+        or 1 if the layer has not ticked yet), so the scores match the next
+        prefetch prediction without mutating state.
+
+        The Oracle predictor returns a one-hot of its next actual experts; it
+        is explicitly not deployable. All other predictors use only current
+        context and past observations.
+        """
+        layer = ctx.layer_id if layer_id is None else int(layer_id)
+        if not 0 <= layer < self.cfg.num_layers:
+            raise ValueError(f"layer_id {layer} outside [0,{self.cfg.num_layers})")
+        if self._prev_pos[layer] < 0:
+            delta = 1.0
+        else:
+            delta = float(self._last_delta[layer] + 1.0)
+        ctx_layer = replace(ctx, layer_id=layer)
+        x = encode(self.feature_kind, ctx_layer, delta, self.cfg)
+        scores = np.asarray(self._scores(x, layer), dtype=np.float64)
+        if scores.size != self.cfg.num_experts:
+            raise ValueError(
+                f"{type(self).__name__}._scores returned {scores.size} values, "
+                f"expected {self.cfg.num_experts}"
+            )
+        return scores
+
     # -- public interface ---------------------------------------------------
     def predict(self, ctx: AgentContext, top_k: int = 6) -> List[int]:
         if not 0 <= ctx.layer_id < self.cfg.num_layers:
@@ -405,6 +448,13 @@ class FrequencyPredictor(BasePredictor):
             return list(range(min(top_k, self.cfg.num_experts)))
         return self._top_k(self._counts[ctx.layer_id], top_k)
 
+    def predict_scores(self, ctx: AgentContext, layer_id: Optional[int] = None) -> np.ndarray:
+        layer = ctx.layer_id if layer_id is None else int(layer_id)
+        if not 0 <= layer < self.cfg.num_layers:
+            raise ValueError(f"layer_id {layer} outside [0,{self.cfg.num_layers})")
+        # Raw per-layer counts; no side effects (unlike predict()).
+        return self._counts[layer].copy()
+
     def update(self, ctx: AgentContext, actual_experts: List[int]) -> None:
         self._record(ctx, actual_experts)
 
@@ -445,6 +495,17 @@ class LastExpertPredictor(BasePredictor):
             if expert not in out:
                 out.append(expert)
         return out[:top_k]
+
+    def predict_scores(self, ctx: AgentContext, layer_id: Optional[int] = None) -> np.ndarray:
+        layer = ctx.layer_id if layer_id is None else int(layer_id)
+        if not 0 <= layer < self.cfg.num_layers:
+            raise ValueError(f"layer_id {layer} outside [0,{self.cfg.num_layers})")
+        # Previous-token one-hot; no side effects.
+        scores = np.zeros(self.cfg.num_experts, dtype=np.float64)
+        for expert in ctx.prev_experts:
+            if 0 <= int(expert) < self.cfg.num_experts:
+                scores[int(expert)] = 1.0
+        return scores
 
     def update(self, ctx: AgentContext, actual_experts: List[int]) -> None:
         self._record(ctx, actual_experts)
@@ -608,6 +669,17 @@ class OraclePredictor(BasePredictor):
             if expert not in out:
                 out.append(expert)
         return out[:top_k]
+
+    def predict_scores(self, ctx: AgentContext, layer_id: Optional[int] = None) -> np.ndarray:
+        # Oracle: one-hot of the next actual experts (not deployable).
+        layer = ctx.layer_id if layer_id is None else int(layer_id)
+        if not 0 <= layer < self.cfg.num_layers:
+            raise ValueError(f"layer_id {layer} outside [0,{self.cfg.num_layers})")
+        scores = np.zeros(self.cfg.num_experts, dtype=np.float64)
+        for expert in (self._next_actual or []):
+            if 0 <= int(expert) < self.cfg.num_experts:
+                scores[int(expert)] = 1.0
+        return scores
 
     def update(self, ctx: AgentContext, actual_experts: List[int]) -> None:
         self._record(ctx, actual_experts)

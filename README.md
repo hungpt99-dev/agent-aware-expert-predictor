@@ -43,9 +43,41 @@ backend cache (LRU) / SSD stream
    budgeted at ≤5 ms per call.
 3. The adapter issues async prefetch for those experts before the router selects
    them; `update(ctx, actual_experts)` logs the ground truth for online learning.
+4. **Eviction (new):** when a per-layer cache is full, the same predictor's
+   `predict_scores(ctx)` supplies a next-use score. `ExpertCache` then evicts
+   the lowest-score/lowest-retention resident (`--eviction next_use|hybrid`,
+   W=16, weights 0.7/0.2/0.1) or the expert with the furthest ground-truth
+   next use (`--eviction oracle`, the ceiling). `lru` remains the baseline and
+   the prefetch path is untouched; the key new metric is `expert_copies` (SSD
+   loads), not directly tok/s. See
+   [RESULTS_EVICTION.md](RESULTS_EVICTION.md) for the full predictor x policy
+   matrix, the oracle ceiling, and the gate result.
 
 See [architecture](docs/architecture) for the trace → context → predictor →
 adapter → cache → hit/miss flow.
+
+### Prediction-based eviction at r* = 0.12
+
+Agent-aware, 26 layers / 64 experts / top-6, 500 steps, free bandwidth
+(`r*` is the v2 calibrated residency where the prefetch oracle bound crosses
+1.5x and LRU hit is 85–89%):
+
+| Eviction policy | Expert copies | Copy reduction vs lru | Next-use recall | tok/s | Decision p99 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| lru (baseline) | 52,306 | — | 0.2889 | 23.69 | 0.0004 ms |
+| next_use | 40,521 | 22.5% | 0.3954 | 24.88 | 0.3851 ms |
+| hybrid (0.7/0.2/0.1) | 38,804 | 25.8% | 0.4119 | 25.15 | 0.4226 ms |
+| oracle eviction (ceiling) | 25,518 | 51.2% | 0.6820 | 28.11 | 0.0074 ms |
+
+The hybrid reduces copies by 25.8% and improves tok/s from 23.69 to 25.15, but the
+required gates are **not** met: copy reduction <30% and next-use recall
+<0.80 (the oracle policy itself is 0.682 at capacity 8). This is reported as
+a clean negative; the hybrid recovers 50.4% of the AgentAware oracle gap and
+46.5% of the full-oracle gap. The
+full matrix (all predictors x policies at 0.12/0.30/0.45/0.60), the oracle
+ceiling, and the analysis/proposed fixes are in
+[RESULTS_EVICTION.md](RESULTS_EVICTION.md). The LRU-only predictor with
+next_use/hybrid falls back to the exact lru policy (no score function).
 
 ## 3. Benchmark results vs competitors
 
@@ -111,7 +143,8 @@ See `RESULTS_REAL.md` for the exact commands, fairness caveats, and the N/A gate
 
 Full reproduction: [benchmarking](docs/benchmarking) ·
 [RESULTS_COMPARISON.md](RESULTS_COMPARISON.md) · [RESULTS.md](RESULTS.md) ·
-[RESULTS_REAL.md](RESULTS_REAL.md).
+[RESULTS_REAL.md](RESULTS_REAL.md) ·
+[RESULTS_EVICTION.md](RESULTS_EVICTION.md).
 
 ## 4. Use cases
 
@@ -151,6 +184,13 @@ python benchmarks/bench_predictor.py --num-steps 500 --bandwidth-mode both \
 
 # 2b. v1 report and raw data are archived, not deleted:
 #  RESULTS_v1_archive.md, benchmarks/results/v1_results.{json,csv}
+
+# 2c. Prediction-based eviction matrix (predictors x lru/next_use/hybrid/oracle
+#     at r* and 0.30/0.45/0.60; writes RESULTS_EVICTION.md + eviction_matrix.json)
+python benchmarks/bench_predictor.py --eviction-sweep --num-steps 500 \
+  --num-layers 26 --num-experts 64 --top-k 6 \
+  --eviction-output RESULTS_EVICTION.md \
+  --eviction-json benchmarks/results/eviction_matrix.json
 
 # 3. Real-vs-simulator Magnitude comparison (default writes TBD when Magnitude
 #    is not installed; use --model/--messages-json for a real run)
